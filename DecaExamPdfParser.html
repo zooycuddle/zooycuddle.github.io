@@ -1,0 +1,1167 @@
+<html>
+    <style>
+        .hidden { display:none }
+        .left { text-align:left }
+        .right { text-align:right }       
+        tr td:first-child, tr th:first-child { border-top-left-radius: 25px; border-bottom-left-radius: 25px;}
+        tr td:last-child, tr th:last-child { border-top-right-radius: 25px; border-bottom-right-radius: 25px;}
+        table { width: 100% }
+        td { padding: 2px 0px }
+        .settingTable td:nth-child(1) { width:25% }
+        .settingTable td:nth-child(2) { width:75% }
+        .inputTable { width:100%; border-spacing:0 }
+        .inputTable tr { width:100% }
+        .inputTable td { padding:2px 0px }
+        .outputTable { width:100%; border-spacing:0 }
+        .outputTable tr { width:100% }
+        .outputTable tr:nth-child(even) { background-color:lightgreen }
+        .outputTable tr:nth-child(odd) { background-color:lightgrey }
+        .outputTable td { padding:10px; border:1px solid grey }
+        .examTable { width: 100%; border-spacing:0px 15px}
+        .examTable > tbody > tr,
+        .examTable > tbody > th {background: #73bade;
+background: linear-gradient(90deg, rgba(115, 186, 222, 1) 0%, rgba(163, 163, 230, 1) 35%, rgba(0, 212, 255, 1) 100%);}
+        .examTable > tbody > tr > td, .examTable > tbody > tr > th { padding:10px }
+        .examTable td:nth-child(1) { width:5% }
+        .examTable td:nth-child(2) { width:95% }
+        .submitbutton {width: 30%; font-family: Calibri; font-size: medium;}
+        .settings tr {border-color:red; border-width:1; border-radius:50%; background-color: lightgrey;}
+        .settings tr.settingTitle {background-color: lightblue;}
+        .answerButton {background-color:lightgrey; border-radius: 25px; padding:10px; text-align:left; width:100%; border-width: 1;}
+        .selectableAnswer:hover {background-color: aqua;}
+        .answerCell {width: 20%;}
+        .selectedAnswer {background-color: rgb(144, 203, 238);}
+        .correctAnswer {background: #b2ed9d;
+background: linear-gradient(90deg,rgba(178, 237, 157, 1) 0%, rgba(192, 247, 183, 1) 35%, rgba(79, 189, 0, 1) 100%);}
+        .correctedAnswer {background-color: lightgreen;}
+        .wrongAnswer {background: #e09292;
+background: linear-gradient(90deg,rgba(224, 146, 146, 1) 0%, rgba(255, 195, 156, 1) 35%, rgba(176, 56, 56, 1) 100%);}
+        .pendingAnswer {background: #9e9e9e;
+background: linear-gradient(23deg, rgba(158, 158, 158, 1) 0%, rgba(224, 224, 224, 1) 50%, rgba(89, 89, 89, 1) 100%);}
+        .examTable > tbody > tr.missedInput {background: #e3aa30;
+background: linear-gradient(90deg,rgba(227, 170, 48, 1) 0%, rgba(255, 244, 25, 1) 50%, rgba(229, 237, 83, 1) 100%);}
+        div.sticky { pointer-events: none; position: sticky; top: -1px; padding-top: 1px;}
+        div.mainSticky {   pointer-events: auto; padding:10px; border-radius: 0px; background-color: rgba(218, 253, 255, 0.35);}
+        div.popupSticky { pointer-events: auto; padding:10px; border-radius: 25px; background: #5fbdc7;
+background: linear-gradient(23deg, rgba(95, 189, 199, 0.93) 0%, rgba(95, 127, 232, 0.94) 50%, rgba(112, 196, 168, 0.92) 100%);}
+        .leftSticky { width: 40%; float: left ; text-align:left ; display:inline}
+        .middleSticky { width: 20%; text-align:center ; display:inline-block}
+        .rightSticky { width: 40%; float: right ; text-align: right ; display:inline;}
+        .correctQuestion {}
+        .incorrectQuestion {}
+        .missingJump {}
+        .wrongAnswerCount {color: darkred; font-weight: bold;}
+        .correctAnswerCount {color: darkgreen; font-weight: bold;}
+        .unansweredAnswerCount {color: darkslategray; font-weight: bold;}
+        .ansButton {width: 100% ; display:inline-block; padding: 2px 0px}
+        .previousButton {float: left}
+        .nextButton {float : right}
+        .ansExp {background: #30b6e3;
+background: linear-gradient(23deg, rgba(48, 182, 227, 1) 0%, rgba(25, 255, 220, 1) 50%, rgba(83, 234, 237, 1) 100%); ; border-radius: 25px ; padding:10px}
+        .ansExp td:nth-child(1) { width: 10%}
+        .ansExp td:nth-child(2) { width: 80%}
+        .questionBlock {padding: 10px}
+        .circle {border-radius:50%; padding:2px; background-color:slategray; font-size:large; width:30px; height:30px; display:inline-flex; text-align:center; align-items:center; justify-content: center;}
+        .backgroundBody{ background: #70cde0; background: linear-gradient(90deg,rgba(112, 205, 224, 1) 0%, rgba(71, 144, 245, 1) 35%, rgba(0, 95, 158, 1) 100%);}    
+        .timeButton{height: 100%; width: 5em; font-family: monospace; font-size: 150%; font-weight: bolder;}
+        .timeButton.onPace {background-color: greenyellow;}
+        .timeButton.offPace {background-color: red;}
+        .timeButton.paused {background-color: grey;}    
+        .imageButton {height:2em;}
+        .imageButton:hover {filter: brightness(85%);}
+        .flagged {background-color: #e09292;}
+        .qNum:hover {filter: brightness(115%);}
+        #qProgress {width: 100%; background-color: #ddd;}
+        #qBar {width: 0%; height: 5px; background-color: #005488;}
+        #timeProgress {width: 100%; background-color: #ddd;}
+        #timeBar {width: 0%; height: 5px; background-color: #1b0086;}
+    </style>
+    <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+    </head>
+    <body class="backgroundBody">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <!--script src="./pdf.min.js"></script-->
+        <script>
+    Chart.defaults.backgroundColor = '#85fff7';
+    Chart.defaults.color = '#bafffa';
+    window.onbeforeunload = exitIntercept;
+    window.paused = true;
+    window.pausedTime = 0;
+    window.totalTime = 4200
+
+    function updateStyleWidth(selector, newWidth) {
+        for (const styleSheet of document.styleSheets) {
+            try {
+            for (const rule of styleSheet.cssRules || []) {
+                if (
+                rule.selectorText === selector 
+                ) {
+                rule.style.width = newWidth;
+                }
+            }
+            } catch (e) {
+            // Cross-origin stylesheet; cannot inspect
+            }
+        }
+    }
+
+    function exitIntercept() {
+        return "";
+    }
+            // global variables initializing
+            window.setting = {}
+            window.setting.mode="page";
+            window.setting.layout="list";
+            const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            function blankQuestion( questionNum ) {
+                return { questionNum: questionNum,
+                            questionText: "",
+//                            choiceOpt: [],
+//                            choiceText: [],
+                            choiceText: new Map(),
+                            answerOpt: "",
+                            answerText: "",
+                            answerSources: [],
+
+                            userChoice: ""
+                }
+            } // blankQuestion
+
+            async function parseExam(rows) {
+                const showQuestionTable = document.getElementById("showQuestionTable").checked;
+                let i = 0;
+
+                // Array to store questions
+                questions = [];
+
+                // Parse Questions
+                while ( i<rows.length ) {
+                    // Match Question (cell 0, /\d+\.$/)
+console.log(`looking for start of a question: ${rows[i].cells[0]}`);
+                    if ( rows[i].cells[0].match(/^\d+\.$/) ) {
+                        question = blankQuestion(rows[i].cells[0].match(/(\d+)\.$/)[1]);
+
+                        // Must be start of answers
+                        if ( question.questionNum == 1 && questions.length > 0 ) {
+                            console.log("Found start of answers");
+                            break;
+                        } // if
+
+                        // Parse first line of question
+                        question.questionText = hyperlinker(rows[i].cells.slice(1,rows[i].cells.length).join(""));
+
+                        // Peek ahead until response options
+                        isTable = false;
+                        tableWidth = 0;
+                        while ( ((i+1) < rows.length-1) && ! rows[i+1].cells[0].match(/^[ABCD]\.$/) ) {
+                            // Skip headers and footers
+//                            if ( isSkipHeaderFooter(rows[i+1]) ) {
+//                                console.log(`skip line starting with: ${rows[i+1].cells[0]}`);
+//                            } else {
+                                // If more than 3 columns on secondary row (data + spacer + data), assume a table
+                                if ( false && rows[i+1].cells.length >= 3 ) {
+                                    // Start of table
+                                    if ( ! isTable ) {
+                                        isTable = true;
+                                        // Store number of columns
+                                        tableWidth = rows[i+1].cells.length;
+                                        question.questionText = question.questionText.trim() + "<table>\n";
+                                    } // if 
+
+                                    // Change of table since number of columns changed
+                                    if ( tableWidth != rows[i+1].cells.length ) {
+                                        tableWidth = rows[i+1].cells.length;
+                                        question.questionText = question.questionText.trim() + "</table><table>\n";
+                                    } // if
+
+                                    // Add table row
+                                    question.questionText = question.questionText.trim() + 
+                                                                "<tr><td>" + hyperlinker(rows[i+1].cells.join("</td><td>")) + "</td></tr>\n";
+                                } else {
+                                    // End of table
+                                    if ( isTable ) {
+                                        question.questionText = question.questionText.trim() + "</table>\n";
+                                        isTable = false;
+                                    } // if
+
+                                    // Add regular row
+                                question.questionText = hyperlinker(question.questionText.trim() + " " + rows[i+1].cells.join("").trim());
+                                } // if
+//                            } // if 
+                            i++;
+                        } // while
+                        if ( isTable )
+                            question.questionText = question.questionText.trim() + "</table>\n";
+                        i++;
+                        question.questionText = question.questionText.replaceAll("  ", " ").replaceAll(" - ", "-");
+
+                        console.log(`${question.questionNum}: ${question.questionText}`);
+
+                        // Match 4 Answer Options (/^[ABCD]\.$/)
+                        j = 0;
+//                        while ( question.choiceOpt.length < 4 ) {
+                        while ( question.choiceText.size < 4 ) {
+console.log(`${i},${j}: ${rows[i].cells[j]}`);
+                            // Push choice letter
+//                            question.choiceOpt.push(rows[i].cells[j].match(/^([ABCD])\.$/)[1]);
+                            choiceOpt = rows[i].cells[j].match(/^([ABCD])\.$/)[1];
+                            j++;
+
+                            // Build and push choice text
+                            choiceText = "";
+                            while ( (i <= rows.length-1)
+                                    && ! rows[i].cells[j].match(/^[ABCD]\.$/) 
+                                    && ! ( j == 0 && rows[i].cells[j].match(/^\d+\.$/) )) {
+                                choiceText = choiceText.trim() + " " + rows[i].cells[j].trim();
+                                j++;
+                                if ( j == rows[i].cells.length ) {
+                                    i++;
+                                    j = 0;
+
+                                    // Skip headers and footers
+//                                    while ( i<rows.length-1 && isSkipHeaderFooter(rows[i]) )
+//                                        i++;
+                                } // if
+                            } // while
+//                            question.choiceText.push(choiceText);
+                            question.choiceText.set(choiceOpt, choiceText);
+
+//                            console.log(`${question.choiceOpt[question.choiceOpt.length-1]}. ${question.choiceText[question.choiceText.length-1]}`);
+                            console.log(`[${question.choiceText.length}] ${choiceOpt}. ${choiceText}`);
+                        } // while
+
+                        // Store the question
+                        questions.push(question);
+                    } else {
+                        // Discard line
+                        i++;
+                    } // if
+                } // while
+
+                // Parse Answers
+                while ( i<rows.length ) {
+                    // Match Question (cell 0, /\d+\.$/)
+console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
+                    if ( rows[i].cells[0].match(/^\d+\.$/) ) {
+                        questionNum = rows[i].cells[0].match(/(\d+)\.$/)[1];
+                        question = questions[questionNum-1];
+
+                        question.answerOpt = rows[i].cells[2];
+
+                        // Peek ahead until SOURCE 
+                        question.answerText = "";
+                        while ( ((i+1) < rows.length-1) && ! rows[i+1].cells[0].match(/^SOURCE:$/) ) {
+                            // Skip headers and footers
+//                            if ( isSkipHeaderFooter(rows[i+1]) ) {
+//                                console.log(`skip line starting with: ${rows[i+1].cells[0]}`);
+//                            } else {
+                                question.answerText = hyperlinker(question.answerText.trim() + " " + rows[i+1].cells.join("").trim());
+//                            } // if 
+                            i++;
+                        } // while
+                        i++;
+
+                        // Match 2 SOURCE (/^SOURCE:$/)
+                        while ( question.answerSources.length < 2 ) {
+                            // Parse first line of source
+                            answerSource = hyperlinker(rows[i].cells.slice(1,rows[i].cells.length).join(""));
+
+                            while ( ((i+1) <= rows.length-1) 
+                                    && ! rows[i+1].cells[0].match(/^SOURCE:$/) 
+                                    && ! rows[i+1].cells[0].match(/^\d+\.$/) ) {
+                                // Skip headers and footers
+//                                if ( isSkipHeaderFooter(rows[i+1]) ) {
+//                                    console.log(`skip line starting with: ${rows[i+1].cells[0]}`);
+//                                } else {
+                                    answerSource = answerSource.trim() + " " + hyperlinker(rows[i+1].cells.join("").trim());
+//                                } // if 
+                                i++;
+                            } // while
+                            i++;
+                            question.answerSources.push(answerSource.trim());
+                        } // while
+                        question.answerSources[0] = question.answerSources[0].replaceAll("  ", " ").replaceAll(" - ", "-");
+                        question.answerSources[1] = question.answerSources[1].replaceAll("  ", " ").replaceAll(" - ", "-");
+                        question.answerText = question.answerText.replaceAll("  ", " ").replaceAll(" - ", "-");                        
+
+                        console.log(`${question.questionNum}: ${question.answerOpt}`);
+                        console.log(`${question.questionNum}: ${question.answerText}`);
+                        console.log(`${question.questionNum}: Source1: ${question.answerSources[0]}`);
+                        console.log(`${question.questionNum}: Source2: ${question.answerSources[1]}`);
+
+                    } else {
+                        // Discard line
+                        i++;
+                    } // if
+                } // while
+
+                // Format the rows as HTML for presentation
+                html = "";
+                // Loop thru each row
+                for ( i=0; i<questions.length; i++ ) {
+                    html += "<tr>";
+                    html += `<td>${questions[i].questionNum}</td>`;
+                    html += "<td><table>";
+                    html += `<tr><td>Question</td><td>${questions[i].questionText}</td></tr>`
+                    html += `<tr><td>A</td><td>${questions[i].choiceText.get('A')}</td></tr>`
+                    html += `<tr><td>B</td><td>${questions[i].choiceText.get('B')}</td></tr>`
+                    html += `<tr><td>C</td><td>${questions[i].choiceText.get('C')}</td></tr>`
+                    html += `<tr><td>D</td><td>${questions[i].choiceText.get('D')}</td></tr>`
+                    html += `<tr><td>AnswerOpt</td><td>${questions[i].answerOpt}</td></tr>`
+                    html += `<tr><td>AnswerText</td><td>${questions[i].answerText}</td></tr>`
+                    html += `<tr><td>Source1</td><td>${questions[i].answerSources[0]}</td></tr>`
+                    html += `<tr><td>Source2</td><td>${questions[i].answerSources[1]}</td></tr>`
+                    html += "</table></td>";
+                    html += "</tr>";
+                } // for
+                document.getElementById("questionTable").innerHTML = html;
+                showHide("questionTableSection", showQuestionTable);
+
+                // Save to global
+                window.questions = questions;
+                document.getElementById("drawButton").classList.remove("hidden")
+                document.getElementsByClassName("loadTable")[0].classList.add("hidden")
+                document.getElementsByClassName("loadTable")[1].classList.add("hidden")
+            } // parseExam
+
+            function blankRow(pageNum) {
+                return { pageNum: pageNum,
+                                isFirstRowOfPage: false,
+                                isLastRowOfPage: false,
+                                isLastRowOfFile: false,
+                                cells: []
+                                };
+            } // newRow
+
+            // Check if row should be skipped based on content (e.g., header or footer)
+            function isSkipHeaderFooter(row) {
+                text = row.cells.join("");
+
+                // Looks like page header
+                if ( row.isFirstRowOfPage 
+                        && ( text.match(/^.*\sEXAM\s+\d+$/) || text.match(/^.*\sEXAM\s*[—-]\s*KEY\s+\d+$/) ) )
+                    return true;
+
+                // Looks like page footer
+                if ( row.isLastRowOfPage && text.match(/^Copyright\s+.*$/) )
+                    return true;
+                return false;
+            } // isSkipHeaderFooter
+
+            async function parsePdf(pdfDoc) {
+                // Retrieve line height and peek ahead for detecting multi-line cell entries
+                const lineMergeHeight = document.getElementById("lineMergeHeight").value;
+                const lineMergePeekAhead = document.getElementById("lineMergePeekAhead").value;
+                const showXY = document.getElementById("showXY").checked;
+                const showParsedTable = document.getElementById("showParsedTable").checked;
+
+                // Store
+                var rows = [];
+
+                // Loop thru each page
+                for (i=1; i<=pdfDoc.numPages; i++) {
+                    console.log(`Processing: page ${i} of ${pdfDoc.numPages}`);
+
+                    // Retrieve page and wait for completion
+                    const page = await pdfDoc.getPage(i);
+
+                    // Retrieve page content and wait for completion
+                    const textContent = await page.getTextContent();
+
+                    // Sort items by Y, then X since may be out of order
+                    var sortedItems = textContent.items.sort((a, b) => {
+                                            // Sort by Y descending (top-to-bottom), then by X ascending (left-to-right)
+                                            return (b.transform[5] - a.transform[5]) || (a.transform[4] - b.transform[4]);
+                                        });
+
+                    // Do some row merging for multi-line entries if the y value has changed less than
+                    // a half line height
+                    for ( ixCurr=0; ixCurr<sortedItems.length; ixCurr++ ) {
+                        for ( ixPeek=ixCurr+1; ixPeek<sortedItems.length && ixPeek<ixCurr+lineMergePeekAhead; ixPeek++ ) {
+                            if ( sortedItems[ixCurr].transform[5] != sortedItems[ixPeek].transform[5]
+                                    && Math.abs(sortedItems[ixCurr].transform[5] - sortedItems[ixPeek].transform[5]) < lineMergeHeight ) {
+//console.log(`Merge line: (${sortedItems[ixCurr].transform[4]},${sortedItems[ixCurr].transform[5]}) to ${sortedItems[ixPeek].transform[5]} for ${sortedItems[ixCurr].str}`);                                        
+                                sortedItems[ixCurr].transform[5] = sortedItems[ixPeek].transform[5];
+                            } // if
+                        } // for
+                    } // for 
+
+                    // Re-sort items by Y, then X since Y may be out of order after merging
+                    sortedItems.sort((a, b) => {
+                                            // Sort by Y descending (top-to-bottom), then by X ascending (left-to-right)
+                                            return (b.transform[5] - a.transform[5]) || (a.transform[4] - b.transform[4]);
+                                        });
+
+                    // Initialize for start of page handling
+                    let currY = sortedItems[0].transform[5];
+                    let currX = 0;
+                    let row = blankRow(i);
+                    row.isFirstRowOfPage = true;
+
+                    // Convert empty strings into a space
+                    sortedItems.forEach( item => { if (item.str == "") item.str = " "; } )
+
+                    // Loop thru items and create rows
+                    sortedItems.forEach ( item => {
+                        // If Y change, assume line break
+                        if ( currY !== item.transform[5] ) {
+                            if ( row.cells.length > 0 ) {
+                                // Discard header/footer rows
+                                if ( isSkipHeaderFooter(row) ) {
+                                    console.log("discard row: " + row.cells.join(" "));
+                                } else
+                                    rows.push(row);
+                            } // if
+//                            console.log(row);
+                            row = blankRow(i);
+                        } // if
+
+                        // If no X or Y change, assume content in same cell
+                        if ( currX == item.transform[4] && currY == item.transform[5] ) {
+                            // Concatenate to last element in row
+                            row.cells[row.cells.length-1] = (row.cells[row.cells.length-1] + " " + item.str).trim();
+
+                        } else {
+                            // Append new element to row
+                            if ( showXY )
+                                row.cells.push(`(${item.transform[4]},${item.transform[5]}) ${item.str}`);
+                            else
+                                row.cells.push(item.str);
+                        } // if
+
+                        // Update current Y
+                        currX = item.transform[4];
+                        currY = item.transform[5];
+                    }); // 
+                    
+                    // Push last row
+                    if ( row.cells.length > 0 ) {
+                        // Mark last row of page
+                        row.isLastRowOfPage = true;
+
+                        // Discard header/footer rows
+                        if ( isSkipHeaderFooter(row) ) {
+                            console.log("discard row: " + row.cells.join(" "));
+                        } else
+                            rows.push( row );
+//                        console.log(row);
+                    } // if
+
+                    // Mark last row of page
+                    rows[rows.length-1].isLastRowOfPage = true;
+                } // for
+
+                // Mark last row of page
+                rows[rows.length-1].isLastRowOfFile = true;
+
+                // Format the rows as HTML for presentation
+                html = "";
+                // Loop thru each row
+                for ( i=0; i<rows.length; i++ ) {
+                    html += "<tr>";
+                    // Loop thru each column
+                    for ( j=0; j<rows[i].cells.length; j++ ) {
+                        html += `<td>${rows[i].cells[j]}</td>`;
+                    } // for
+                    html += "</tr>";
+                } // for
+                document.getElementById("parsedTable").innerHTML = html;
+                showHide("parsedTableSection", showParsedTable);
+
+                // Save to global
+                window.rows = rows;
+
+                // Parse the Exam
+                parseExam(rows);
+            } // parsePdf
+        
+            async function readPdf(fileObject) {
+                const reader = new FileReader();
+                reader.onload = async function() {
+                                    pdfContent = new Uint8Array(this.result);
+
+                                    // Load the PDF and wait for completion
+                                    const pdfDoc = await pdfjsLib.getDocument(pdfContent).promise;
+                                    parsePdf(pdfDoc);
+
+                                }
+
+                document.getElementById("resultPath").value = fileObject.name;
+                console.log(fileObject)
+                reader.readAsArrayBuffer(fileObject);
+            } // readPdf
+
+            async function loadPdf() {
+                // Retrieve PDF URL
+                const pdfUrl = document.getElementById("resultUrl").value;
+                console.log(`Loading: ${pdfUrl}`);
+
+                // Load the PDF and wait for completion
+                const pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
+
+                parsePdf(pdfDoc);
+            } // loadPdf
+
+            function showHide(objectId, isShow) {
+                if ( isShow )
+                    document.getElementById(objectId).classList.remove("hidden")
+                else
+                    document.getElementById(objectId).classList.add("hidden")
+            } // showHide
+
+            function onModeChange(mode){
+                console.log("onModeChange:"+mode)
+                    r=document.getElementById("progressionSetting")
+                if ( mode=="page"||mode=="scantron"){
+                    r.classList.add("hidden")
+                }else{
+                    r.classList.remove("hidden")
+                }
+                window.setting.mode=mode
+            }
+            
+            function onLayoutChange(layout){
+                console.log("onLayoutChange:"+layout)
+                    r=document.getElementById("progressionSetting")
+                if ( layout=="square"){
+                    updateStyleWidth('.ansButton', '40%');
+                }else{
+                    updateStyleWidth('.ansButton', '80%')
+                }
+                window.setting.layout=layout
+            }
+        function onConfirmationChange(mode){
+            console.log("onConfirmationChange:"+mode)
+                r=document.getElementById("informationSetting")
+            if ( mode=="end"){
+                r.classList.add("hidden")
+            }else{
+                r.classList.remove("hidden")
+            }
+            window.setting.confirmation=mode            
+        }
+        function updateSliderValue(value){
+            r=document.getElementById("delaySliderValue")
+            r.textContent=value
+
+        }
+
+        function jumpMissedInput(){
+            if(window.setting.mode=='page'){
+            missedInputList=document.getElementsByClassName('missedInput')
+            missedInputList[missedInputList.length-1].scrollIntoView({block: "center", behavior: "smooth"})
+            }else{
+            document.getElementById(`q${window.currQ}`).classList.add("hidden")             
+            window.currQ = document.getElementsByClassName('missedInput')[0].id.slice(1)
+            document.getElementById(`q${window.currQ}`).classList.remove("hidden")  
+            }
+        }
+
+        function hideCorrectAnswers(toggle){
+            correctAns = document.getElementsByClassName('correctQuestion')
+            for(i=0;i<correctAns.length;i++){
+                if(toggle==true){
+                    correctAns[i].classList.add('hidden')
+                }else{
+                    correctAns[i].classList.remove('hidden')
+                }
+            }
+            if(toggle==true){
+                document.getElementById('hideOff').classList.add('hidden')
+                document.getElementById('hideOn').classList.remove('hidden')
+                console.log("toggle:"+toggle)                
+            }else{
+                document.getElementById('hideOn').classList.add('hidden')
+                document.getElementById('hideOff').classList.remove('hidden')
+                console.log("toggle:"+toggle)                
+            }
+        }
+
+        function showExp(questionNum){
+            if(document.getElementById(`ansExp${questionNum}`).classList.contains("hidden")){
+                document.getElementById(`ansExp${questionNum}`).classList.remove("hidden");
+                document.getElementById(`ansButtons${questionNum}`).classList.add("hidden");
+            }else{
+                document.getElementById(`ansExp${questionNum}`).classList.add("hidden");
+                document.getElementById(`ansButtons${questionNum}`).classList.remove("hidden");                
+            }
+        }
+        function gradePage(){
+            gradeTemp = Array.from(document.getElementsByClassName('pendingAnswer'))
+            console.log(gradeTemp)
+            for(i=0;i<gradeTemp.length;i++){
+                j = gradeTemp[i].name.slice(1)
+                isCorrect = (window.questions[j].answerOpt == window.questions[j].userChoice)
+                gradeTemp[i].classList.remove("selectableAnswer")
+                gradeTemp[i].classList.remove("pendingAnswer")
+                opt = document.getElementsByName(`q${j}`)
+                for(k=0;k<opt.length;k++) {
+                    opt[k].classList.remove("selectableAnswer")
+                    opt[k].removeAttribute("onclick")
+                }
+                if(isCorrect){
+                    gradeTemp[i].classList.add("correctAnswer")
+                    IAchartUpdate(j, uIAcorrect)
+                    document.getElementById(`q${j}`).classList.add('correctQuestion')
+                    if(document.getElementById(`hideCorrect`).checked){
+                        document.getElementById(`q${j}`).classList.add('hidden')  
+                    }   
+                }else{
+                    gradeTemp[i].classList.add("wrongAnswer")
+                    document.getElementById(`q${j}`).classList.add('incorrectQuestion')
+                    IAchartUpdate(j, uIAwrong)   
+                }
+                document.getElementById(`qShow${j}`).classList.remove("hidden")
+                console.log("pending:" + i)
+                         
+            }
+            updateAccuracy()
+            document.getElementById("gradeAns").classList.add('hidden')
+        }
+        function IAchartUpdate(questionNumber, affectedArray){
+            IAtemp = uIAnames.indexOf(questions[questionNumber].answerSources[0].slice(0, 2))
+                    uIAids[IAtemp]--
+                    affectedArray[IAtemp]++
+                    resetBars()
+                    IAChart.update()
+        }
+        function chooseAnswer(questionNumber, answerID, object){
+            var checkTrack = window.setInterval(updateAccuracy, 1000);
+            window.questions[questionNumber].userChoice=answerID
+            isCorrect = (window.questions[questionNumber].answerOpt == window.questions[questionNumber].userChoice)
+            document.getElementById(`q${questionNumber}`).classList.remove('missedInput')
+            
+            for(i=0;i<questionNumber;i++){
+                if(! window.questions[i].userChoice){
+                    document.getElementById(`q${i}`).classList.add('missedInput')
+                }
+            }
+            if(document.getElementsByClassName('missedInput').length==0){
+                document.getElementById('missingJump').classList.add('hidden')
+            }else{
+                document.getElementById('missingJump').classList.remove('hidden')
+            }
+            console.log(object)
+            if(window.setting.confirmation=='question'){
+                if(isCorrect){
+                    object.classList.add("correctAnswer")
+                    document.getElementById(`q${questionNumber}`).classList.add('correctQuestion')
+                    if(document.getElementById(`hideCorrect`).checked){
+                        document.getElementById(`q${questionNumber}`).classList.add('hidden')  
+                    }
+                    IAchartUpdate(questionNumber, uIAcorrect)
+                }else{
+                    object.classList.add('wrongAnswer')
+                    document.getElementById(`q${questionNumber}${window.questions[questionNumber].answerOpt}`).classList.add('correctedAnswer')
+                    document.getElementById(`q${questionNumber}`).classList.add('incorrectQuestion')
+                    IAtemp = uIAnames.indexOf(questions[questionNumber].answerSources[0].slice(0, 2))
+                    IAchartUpdate(questionNumber, uIAwrong)
+                }
+
+                opt = document.getElementsByName(object.name)
+                console.log(object.name)
+                for(i=0;i<opt.length;i++) {
+                    opt[i].classList.remove("selectableAnswer")
+                    opt[i].removeAttribute("onclick")
+                }
+                document.getElementById(`qShow${questionNumber}`).classList.remove("hidden")
+            }else{
+                pendTemp = document.getElementsByClassName(`q${questionNumber}opt`)
+                for(i=0;i<pendTemp.length;i++){
+                    pendTemp[i].classList.remove('pendingAnswer')
+                }
+                object.classList.add('pendingAnswer')
+                document.getElementById("gradeAns").classList.remove('hidden')
+            }
+            console.log(`${questionNumber+1}A`)
+            if(document.getElementById('toggleJump').checked && document.getElementById(`q${questionNumber+1}A`).classList.contains('selectableAnswer')){document.getElementById(`q${questionNumber+1}`).scrollIntoView({block:"center"})}
+            updateAccuracy()
+            document.getElementById('qBar').style.width=(((r+w+p)/(r+w+u+p)*100)+"%")
+            /*if ( window.setting.mode == "page" ) {
+                // End of Exam
+                if ( window.setting.confirmation == "end" ) {
+
+                // Per Question
+                } else {
+
+                }
+            }*/
+        }
+        function hyperlinker(str){
+            return(str.replaceAll(/(https:\/\/[^\s]+)/g, "<a href='$1' target='_blank' rel='noopener noreferrer'>$1</a>"))
+        }
+//        <a href="https://www.deca.ca/a/abc">https://www.deca.ca/a/abc</a>
+        function resetBars(){
+            barColors=Array(uIAnames.length).fill('#690000')
+            barColors[uIAwrong.indexOf(Math.max(...uIAwrong))]='#d6001d'
+            barBorders=Array(uIAnames.length).fill(0)
+            barBorders[uIAwrong.indexOf(Math.max(...uIAwrong))]=4
+            IAChart.data.datasets[0].backgroundColor=barColors
+            IAChart.data.datasets[0].borderWidth=barBorders
+        }
+        function updateAccuracy(){
+            r = document.getElementsByClassName('correctAnswer').length
+            w = document.getElementsByClassName('wrongAnswer').length
+            p = document.getElementsByClassName('pendingAnswer').length
+            u = window.questions.length-r-w-p
+            document.getElementById('currentScore').innerHTML=`Current score: ${r+w!=0 ? Math.round(r/(r+w)*100) : "0"}% | Click to see breakdown!`
+            window.accuracyChart.data.datasets[0].data=[w, r, u, p]
+            accuracyChart.update()
+            if((window.totalTime-window.curr)/(r+w+p)<(window.curr/u)){
+                document.getElementById('pauseTime').classList.add('onPace')
+                document.getElementById('pauseTime').classList.remove('offPace')
+            }else{
+                document.getElementById('pauseTime').classList.remove('onPace')
+                document.getElementById('pauseTime').classList.add('offPace')
+            }
+            document.getElementById('timeBar').style.width=((window.totalTime-window.curr)*100/window.totalTime+"%")
+
+        }
+        function drawQuestions(){
+// Format the rows as HTML for presentation
+                window.start = Date.now()
+                window.timeOfPause=Date.now()
+                window.currQ = 0
+                if(window.setting.mode=='buttons'){document.getElementById("hideCorrect").classList.add("hidden"); document.getElementById("hideCorrect").innerHTML=""; document.getElementById("missingJump").remove();}
+                if(window.setting.confirmation=='question'){document.getElementById("gradeButton").classList.add("hidden")}
+                var html = "";
+                var height
+                questions = window.questions
+                if(window.setting.layout=='square'){height = 12}else{height = 16}
+                // Loop thru each row
+                for ( i=0; i<questions.length; i++ ) {
+                    style=(window.setting.mode=='buttons' && i!=currQ)?"hidden":"";
+                    html += `<tr id="q${i}" class="${style} questionBlock" style="height:${height}rem">`;
+                    html += `<td nowrap style="width: 8%;"><span id="n${i}"class="circle qNum" onclick="this.classList.toggle('flagged')">${questions[i].questionNum}</span>&nbsp;&nbsp;`;
+                    html += `<button id="qShow${i}" class="hidden" onclick="showExp(${i})">👁️</button></td>`
+                    html += "<td>";
+                        
+                    qhtml = "<table>";
+                    qhtml += `<tr><td style='font-family: inter, Arial, sans-serif;font-weight: bold'>${questions[i].questionText}</td></tr>`
+//                    qhtml += `<tr><td><button id="q${i}A" name="q${i}" class="answerButton selectableAnswer" onclick="chooseAnswer(${i},'A',this)">${questions[i].choiceText.get('A')}</button></td></tr>`
+//                    qhtml += `<tr><td><button id="q${i}B" name="q${i}" class="answerButton selectableAnswer" onclick="chooseAnswer(${i},'B',this)">${questions[i].choiceText.get('B')}</button></td></tr>`
+//                    qhtml += `<tr><td><button id="q${i}C" name="q${i}" class="answerButton selectableAnswer" onclick="chooseAnswer(${i},'C',this)">${questions[i].choiceText.get('C')}</button></td></tr>`
+//                    qhtml += `<tr><td><button id="q${i}D" name="q${i}" class="answerButton selectableAnswer" onclick="chooseAnswer(${i},'D',this)">${questions[i].choiceText.get('D')}</button></td></tr>`
+                    qhtml += `<tr id="ansButtons${i}"><td>
+                            <div class="ansButton"><button id="q${i}A" name="q${i}" class="answerButton selectableAnswer q${i}opt" onclick="chooseAnswer(${i},'A',this)">${questions[i].choiceText.get('A')}</button></div>
+                            <div class="ansButton"><button id="q${i}B" name="q${i}" class="answerButton selectableAnswer q${i}opt" onclick="chooseAnswer(${i},'B',this)">${questions[i].choiceText.get('B')}</button></div>
+                            <div class="ansButton"><button id="q${i}C" name="q${i}" class="answerButton selectableAnswer q${i}opt" onclick="chooseAnswer(${i},'C',this)">${questions[i].choiceText.get('C')}</button></div>
+                            <div class="ansButton"><button id="q${i}D" name="q${i}" class="answerButton selectableAnswer q${i}opt" onclick="chooseAnswer(${i},'D',this)">${questions[i].choiceText.get('D')}</button></div>
+                            </td></tr>`
+
+//                    qhtml += `<tr><td>${questions[i].choiceText.get('D')}</td></tr>`
+                    qhtml += `<tr id="ansExp${i}" class="hidden"><td><table class="ansExp">`
+                    qhtml += `<tr><td>Correct Answer:</td><td>${questions[i].answerOpt}. ${questions[i].choiceText.get(questions[i].answerOpt)}</td></tr>`
+                    qhtml += `<tr><td>Explanation:</td><td>${questions[i].answerText}</td></tr>`
+                    qhtml += `<tr><td>IA/PI:</td><td>${questions[i].answerSources[0]}</td></tr>`
+                    qhtml += `<tr><td>Citation:</td><td>${questions[i].answerSources[1]}</td></tr>`
+                    qhtml += "</table></td></tr>"
+                    qhtml += "</table>"
+                    
+                    html += qhtml + "</td>";
+                    html += "</tr>";
+                } // for
+                if(window.setting.mode=="buttons"){
+                    html += "<tr style=height:4rem;><td></td><td>"
+                    html+=`<button class="previousButton" onclick="previousQ()">previous</button>`
+                    html+=`<button id="missingJump" class="missingJump previousButton hidden" onclick="jumpMissedInput()">jump to last unanswered</button>`
+                    html+=`<button class="nextButton" onclick="nextQ()">next</button>`
+                    html += "</td></tr>"
+                }
+                document.getElementById("examTable").innerHTML = html;
+                showHide("examTableSection", true);
+                pauseTime()
+                window.IAs = questions.map(a => a.answerSources[0].slice(0,2));
+                window.uIAnames = []
+                window.uIAids = []
+                window.uIAcorrect = [] 
+                window.uIAwrong = []
+                countUniqueValues(IAs, uIAnames, uIAids)
+                window.uIAwrong = Array(uIAnames.length).fill(0)
+                window.uIAcorrect = Array(uIAnames.length).fill(0)
+                window.ctx = document.getElementById('IAChart');
+                window.barColors=Array(uIAnames.length).fill('#690000')
+                window.barBorders=Array(uIAnames.length).fill(0)
+                window.IAChart = new Chart(ctx = document.getElementById('IAChart'), {
+                    type: 'bar',
+                    data: {
+                    labels: window.uIAnames, 
+                    datasets: [
+                        {
+                        label: '# of Errors',
+                        data: window.uIAwrong,
+                        borderWidth: barBorders,
+                        backgroundColor: window.barColors,
+                        borderColor: '#690000'
+                        },
+                        {
+                        label: '# of Successes',
+                        data: window.uIAcorrect,
+                        borderWidth: 1,
+                        backgroundColor: '#2cf58a'
+                        },
+                        {
+                        label: '# of Unanswered Questions',
+                        data: window.uIAids,
+                        borderWidth: 1,
+                        backgroundColor: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    ]
+                    },
+                    options: {
+                    scales: {
+                        x:{
+                        stacked: true
+                        },
+                        y: {
+                        beginAtZero: true,
+                        stacked: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                generateLabels: chart => {
+                                    return [
+                                        {
+                                            datasetIndex: 0,
+                                            text: '# of Errors',
+                                            fontColor: '#bafffa',
+                                            fillStyle: '#690000',
+                                            //strokeStyle: color1
+                                        },
+                                        {
+                                            datasetIndex: 0,
+                                            text: '# of Successes',
+                                            fontColor: '#bafffa',
+                                            fillStyle: '#2cf58a',
+                                            //strokeStyle: color2
+                                        },
+                                        {
+                                            datasetIndex: 0,
+                                            text: '# of Unanswered Questions',
+                                            fontColor: '#bafffa',
+                                            fillStyle: 'rgba(0, 0, 0, 0.1)',
+                                            //strokeStyle: color2
+                                        }
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                    
+                    }
+                });
+                    window.accuracyChart = new Chart(ctx = document.getElementById('accuracyChart'), {
+                    type: 'doughnut',
+                    data: {
+                    labels: ['# of Errors', '# of Successes', '# of Unanswered Questions','# of Pending Questions'], 
+                    datasets: [
+                        {
+                        label: 'Accuracy',
+                        data: [document.getElementsByClassName('wrongAnswer').length, document.getElementsByClassName('correctAnswer').length, 100-(document.getElementsByClassName('wrongAnswer').length+document.getElementsByClassName('correctAnswer').length),document.getElementsByClassName('pendingAnswer').length],
+                        backgroundColor: ['#690000', '#2cf58a', 'rgba(0, 0, 0, 0.1)', 'rgba(155, 168, 168, 0.1)'],
+                        }
+                    ]
+                    },
+                    options: {
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                generateLabels: chart => {
+                                    return [
+                                        {
+                                            datasetIndex: 0,
+                                            text: '# of Errors',
+                                            fontColor: '#bafffa',
+                                            fillStyle: '#690000',
+                                            //strokeStyle: color1
+                                        },
+                                        {
+                                            datasetIndex: 0,
+                                            text: '# of Successes',
+                                            fontColor: '#bafffa',
+                                            fillStyle: '#2cf58a',
+                                            //strokeStyle: color2
+                                        },
+                                        {
+                                            datasetIndex: 0,
+                                            text: '# of Unanswered Questions',
+                                            fontColor: '#bafffa',
+                                            fillStyle: 'rgba(0, 0, 0, 0.1)',
+                                            //strokeStyle: color2
+                                        },
+                                        {
+                                            datasetIndex: 0,
+                                            text: '# of Pending  Questions',
+                                            fontColor: '#bafffa',
+                                            fillStyle: 'rgba(155, 168, 168, 0.3)',
+                                            //strokeStyle: color2
+                                        }
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                    
+                    }
+                });
+                document.getElementById("inputTablePrimary").classList.add("hidden")
+                document.getElementById("debug").classList.add("hidden")
+                document.getElementById("inputLabel").classList.add("hidden")
+        } // draw questions
+        function countUniqueValues (array, outputNames, outputCount){
+            for(k=0;k<array.length;k++){
+                if(outputNames.includes(array[k])){
+                    outputCount[outputNames.indexOf(array[k])]++
+                }else{
+                    outputNames.push(array[k])
+                    outputCount.push(1)
+                }
+            }
+            console.log(outputNames)
+            console.log(outputCount)
+            }
+        function previousQ(){
+            if(currQ>0){
+                document.getElementById(`q${window.currQ}`).classList.add("hidden")
+                currQ--
+                document.getElementById(`q${window.currQ}`).classList.remove("hidden")
+            }
+        }
+        function nextQ(){
+            if(currQ<99){
+                document.getElementById(`q${window.currQ}`).classList.add("hidden")
+                currQ++
+                document.getElementById(`q${window.currQ}`).classList.remove("hidden")            }
+        }
+        function checkFlags(){
+            flaggedList = []
+            for(i=0;i<document.getElementsByClassName("flagged").length;i++){flaggedList.push(parseInt(document.getElementsByClassName("flagged")[i].id.slice(1),10)+1)}
+            alert("Flagged questions: " + (flaggedList.length>0 ? flaggedList.join(", ") : "none"))
+        }
+        async function pauseTime(){
+            paused = !paused
+            document.getElementById("pauseTime").classList.toggle("paused")
+            if(paused){
+                timeOfPause=Date.now()
+                console.log("timeOfPause:" + timeOfPause/1000)
+            }else{
+                window.pausedTime+=Date.now()-timeOfPause
+                console.log("pausedTime:" + window.pausedTime/1000)
+            }
+            while(!paused){
+                window.curr = window.totalTime+Math.floor((start+pausedTime-Date.now())/1000)
+                document.getElementById('pauseTime').innerHTML = `${Math.floor(window.curr/60)}:${window.curr%60}`;
+                await wait(1000);
+                //console.log(`${Math.floor((Date.now() - start)/1000)}`)
+            }
+        }
+
+        </script>
+        <h1 style="text-align: left;">DECA Exam Parser</h1>
+        
+        <h2 id="inputLabel">Input</h2>
+        <table id ="inputTablePrimary" class="inputTable settingTable">
+            <tr class="loadTable">
+                <td>Exam URL</td>
+                <td><button onclick="loadPdf()" style="width:10%">Load URL</button> <input id="resultUrl" type="text" value="https://cdn.prod.website-files.com/635c470cc81318fc3e9c1e0e/69a1ed502b052b24e81259ae_BA%20Core-District%20Exam.pdf" style="width:85%"></td>
+            </tr>
+            <tr class="loadTable">
+                <td>Exam File</td>
+                <td><input id="resultFile" type="file" accept=".pdf" class="hidden" onchange="readPdf(this.files[0])" style="width:100%">
+                    <button onclick="document.getElementById('resultFile').click()" style="width:10%">Load File</button>
+                    <input id="resultPath" type="text" disabled style="width:85%">
+                </td>
+            </tr>
+            <tr>
+                <td>Show Debug</td>
+                <td><input id="showDebugTable" type="checkbox" onclick="showHide('debug',this.checked)" checked></td>
+            </tr>
+            <tr>
+            <td class="settingName">
+                Mode
+            </td>
+            <td class="settingOption">
+                <input type="radio" name="GUIMode" value="page" checked onclick="onModeChange(this.value)">Page</input>
+                <input type="radio" name="GUIMode" value="buttons" onclick="onModeChange(this.value)">Buttons</input>
+                <input type="radio" name="GUIMode" value="scantron" onclick="onModeChange(this.value)">Scantron</input>
+            </td>
+            <tr>
+                <td class="settingName">
+                Layout
+                </td>
+                <td class="settingOption">
+                    <input type="radio" name="layoutMode" value="list" onclick="onLayoutChange(this.value)" checked>4x1</input>
+                    <input type="radio" name="layoutMode" value="square" onclick="onLayoutChange(this.value)">2x2</input>
+                </td>      
+            </tr>
+        </tr>
+        <tr>
+            <td class="settingName">
+                Confirmation
+            </td>
+            <td class="settingOption">
+                <input type="radio" name="ConfirmationMode" value="end" onclick="onConfirmationChange(this.value)" checked>Grade-As-You-Go</input>
+                <input type="radio" name="ConfirmationMode" value="question" onclick="onConfirmationChange(this.value)">Instant Feedback</input>
+            </td>
+        </tr>
+        <tr id="progressionSetting" class="hidden">
+            <td class="settingName">
+                Progression
+            </td>
+            <td class="settingOption">
+                <input type="radio" name="ProgressionMode" checked>Automatic</input>
+                <input type="radio" name="ProgressionMode">Manual</input>
+            </td>
+        </tr>
+        <tr id="informationSetting" class="hidden">
+            <td class="settingName">
+                Information
+            </td>
+            <td class="settingOption">
+                <input type="checkbox" id="ToggleAnswer">Answer</input>
+                <input type="checkbox" id="ToggleExplanation">Explanation</input><br>
+                <input type="checkbox" id="ToggleIA">IA/PI</input>
+                <input type="checkbox" id="ToggleSource">Source</input>
+            </td>
+        </tr>
+        <tr>
+            <td class="settingDelay">
+                Delay (ms)
+            </td>
+            <td>
+                <input id="delaySlider" type="range" min="0" max="10000" step="100" value="0" oninput="updateSliderValue(this.value)">
+                <output id="delaySliderValue">0</output>
+            </td>
+        </tr>
+        <tr>
+            <td class="settingName"></td>
+            <td class="settingOption">
+                <button id="drawButton" onclick="drawQuestions()" class="hidden"> Draw</button>
+            </td>
+        </tr>
+        </table>
+        <div id="debug">
+            <h2>Debug Options</h2>
+            <table class="debugTable settingTable">
+                <tr>
+                    <td>Line Merge Height<br>(e.g., 1/2 line height, 0 = disable)</td>
+                    <td><input id="lineMergeHeight" type="text" value="6"></td>
+                </tr>
+                <tr>
+                    <td>Line Merge Peek Ahead<br>(e.g., max cells in row * 2, 0 = disable)</td>
+                    <td><input id="lineMergePeekAhead" type="text" value="10"></td>
+                </tr>
+                <tr>
+                    <td>Show x,y co-ordinates</td>
+                    <td><input id="showXY" type="checkbox"></td>
+                </tr>
+                <tr>
+                    <td>Show Parsed Table</td>
+                    <td><input id="showParsedTable" type="checkbox" onclick="showHide('parsedTableSection',this.checked)"></td>
+                </tr>
+                <tr>
+                    <td>Show Question Table</td>
+                    <td><input id="showQuestionTable" type="checkbox" onclick="showHide('questionTableSection',this.checked)"></td>
+                </tr>
+            </table>
+        </div>
+        <h2>Output</h2>
+        <table class="inputTable">
+
+        </table>
+        <div id="parsedTableSection" class="hidden">
+            <h3>Parsed Table</h3>
+            <table id="parsedTable" class="outputTable">
+            </table>
+            <br>
+        </div>
+        <div id="questionTableSection" class="hidden">
+            <h3>Parsed Question Table</h3>
+
+            <table id="questionTable" class="outputTable">
+            </table>
+            <br>
+        </div>
+        <div id="examTableSection" class="hidden">
+            <h3>Exam</h3>
+                <div class="sticky">
+                    <div id="qProgress">
+                        <div id="qBar"></div>
+                    </div>
+                    <div class="mainSticky" style="height: 3em; display: flex; align-items: center;">
+                    <div class="leftSticky">
+                        <label>
+                            <button class="checkNotes hidden" onclick="checkFlags()">Check your notes</button>
+                            <img id="checkNotes" class="imageButton" src="https://drive.google.com/thumbnail?id=1mtOIGaP42cpGLm7anQ2Ol4jBKqnqza0A" alt="Check your notes">
+                        </label>
+                        <label> 
+                            <img id="hideOn" class="hidden imageButton" src="https://drive.google.com/thumbnail?id=1CPTV-i8CL_XNLGdJv1kCh9pq3wB-4ApN" alt="Toggle showing correct answers">
+                            <img id="hideOff" class="imageButton" src="https://drive.google.com/thumbnail?id=1jvm8MYkR0tYFFE_lcnB98uYZlglg7EBq" alt="Toggle showing correct answers">
+                            <input id="hideCorrect" type="checkbox" class="hidden" onclick="hideCorrectAnswers(this.checked); console.log('toggleClicked' + this.checked)"></input>
+                        </label>
+                        <label>
+                            <img id="jumpOn" class="hidden imageButton" src="https://drive.google.com/thumbnail?id=1TsDYjmRpDKhGlrfNC2kxKMueQWBrfZ5c" alt="Toggle automatic jumping">
+                            <img id="jumpOff" class="imageButton" src="https://drive.google.com/thumbnail?id=1UAd3qNtewoUhi8dPOZNZnK7m6KL9sJ_E" alt="Toggle automatic jumping">
+                            <input type="checkbox" class="hidden" id="toggleJump" onclick="getElementById('jumpOn').classList.toggle('hidden');getElementById('jumpOff').classList.toggle('hidden')"></input>
+                            
+                        </label>
+                        <label>
+                            <img id="gradeAns" class="imageButton hidden" src="https://drive.google.com/thumbnail?id=17pmyjr5SxphRSq0xg9cGUddCTylnqR85" alt="Grade answers">
+                            <button id="gradeButton" class="hidden" onclick="gradePage()">Grade answers!</button>
+                        </label>
+                        <label>
+                            <button class="missingJump hidden" onclick="jumpMissedInput()">Jump to last unanswered question</button>
+                            <img id="missingJump" class="imageButton hidden" src="https://drive.google.com/thumbnail?id=18DixaPvgpjSSoMiGvHQz4d2LGO_SRdD_" alt="Jump to last unanswered question">
+                        </label>
+                        
+                        
+           
+                    </div>
+                    <div class="middleSticky">
+                        <button id="pauseTime" class="timeButton paused" onclick="pauseTime()">xx seconds elapsed</button>
+                    </div>
+                    <div class="rightSticky" onclick="document.getElementById('accChartSticky').classList.toggle('hidden')">
+                        <div id="currentScore" >Click to see score!</div>
+                    </div>
+                    </div>
+                    <div id="timeProgress">
+                        <div id="timeBar"></div>
+                    </div>
+                    <div id="accChartSticky" style="width:15%; margin-left: auto; margin-right: 0;" class="popupSticky hidden">
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                </div>           
+            <table id="examTable" class="examTable">
+            </table>
+            <br>
+        </div>
+        <div>
+            <canvas id="IAChart"></canvas>
+        </div>
+        <pre id="examFileContent" style="display:none"></pre>
+        
+<!--
+    <div id="pageSection">
+        <table id="question1l">
+            <tr><td>Question</td></tr>
+            <tr><td><button class="answerButton" onclick="chooseAnswer(1,'A',this)">A. Answer 1</button></td>
+            <td><button class="answerButton" onclick="chooseAnswer(1,'B',this)">B. Answer 2</button></td></tr>
+            <tr><td><button class="answerButton" onclick="chooseAnswer(1,'C',this)">C. Answer 3</button></td>
+            <td><button class="answerButton" onclick="chooseAnswer(1,'D',this)">D. Answer 4</button></td></tr>
+        </table>
+    </div>
+-->
+
+    </body>
+</html>

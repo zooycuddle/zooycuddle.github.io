@@ -1,5 +1,26 @@
 <html>
     <style>
+        :root {
+            color-scheme: flat gradient;
+            --qBackground: #effaff; 
+            --pBackground: #e0eff7; 
+            --uQBackground: #ffffff;
+            --cQBackground: #cffbda;
+            --qNumTD: linear-gradient(90deg,rgba(197, 221, 224, 1) 0%, rgba(239, 250, 255, 1) 100%);
+            --qNumBackground: #cef9ff;
+            --mBackground: #fffdda;
+            --wQBackground: #ffdada; 
+            --coQBackground: #f1ffda; 
+            --pQBackground: #d4d4d4;
+        }
+        :root[data-theme="gradient"] {
+            --qBackground: linear-gradient(90deg, rgba(115, 186, 222, 1) 0%, rgba(163, 163, 230, 1) 35%, rgba(0, 212, 255, 1) 100%);
+            --pBackground: linear-gradient(90deg,rgba(112, 205, 224, 1) 0%, rgba(71, 144, 245, 1) 35%, rgba(0, 95, 158, 1) 100%);
+            --cQBackground: linear-gradient(90deg,rgba(178, 237, 157, 1) 0%, rgba(192, 247, 183, 1) 35%, rgba(79, 189, 0, 1) 100%);
+            --mBackground: linear-gradient(90deg,rgba(227, 170, 48, 1) 0%, rgba(255, 244, 25, 1) 50%, rgba(229, 237, 83, 1) 100%);
+            --wQBackground: linear-gradient(90deg,rgba(224, 146, 146, 1) 0%, rgba(255, 195, 156, 1) 35%, rgba(176, 56, 56, 1) 100%);
+            --pQBackground: linear-gradient(23deg, rgba(158, 158, 158, 1) 0%, rgba(224, 224, 224, 1) 50%, rgba(89, 89, 89, 1) 100%)
+        }
         .hidden { display:none }
         .left { text-align:left }
         .right { text-align:right }       
@@ -17,29 +38,25 @@
         .outputTable tr:nth-child(even) { background-color:lightgreen }
         .outputTable tr:nth-child(odd) { background-color:lightgrey }
         .outputTable td { padding:10px; border:1px solid grey }
-        .examTable { width: 100%; border-spacing:0px 15px}
+        .examTable { width: 60%; border-spacing:0px 15px; margin: 0 auto;}
         .examTable > tbody > tr,
-        .examTable > tbody > th {background: #73bade;
-background: linear-gradient(90deg, rgba(115, 186, 222, 1) 0%, rgba(163, 163, 230, 1) 35%, rgba(0, 212, 255, 1) 100%);}
+        .examTable > tbody > th {background: var(--qBackground)}
         .examTable > tbody > tr > td, .examTable > tbody > tr > th { padding:10px }
         .examTable td:nth-child(1) { width:5% }
         .examTable td:nth-child(2) { width:95% }
         .submitbutton {width: 30%; font-family: Calibri; font-size: medium;}
         .settings tr {border-color:red; border-width:1; border-radius:50%; background-color: lightgrey;}
         .settings tr.settingTitle {background-color: lightblue;}
-        .answerButton {background-color:lightgrey; border-radius: 25px; padding:10px; text-align:left; width:100%; border-width: 1;}
-        .selectableAnswer:hover {background-color: aqua;}
+        .answerButton {background-color: var(--uQBackground);  border-radius: 25px; padding:10px; text-align:left; width:100%; border-width: 1;}
+        .selectableAnswer:hover {background-color: rgb(198, 224, 224);}
         .answerCell {width: 20%;}
         .selectedAnswer {background-color: rgb(144, 203, 238);}
-        .correctAnswer {background: #b2ed9d;
-background: linear-gradient(90deg,rgba(178, 237, 157, 1) 0%, rgba(192, 247, 183, 1) 35%, rgba(79, 189, 0, 1) 100%);}
-        .correctedAnswer {background-color: lightgreen;}
-        .wrongAnswer {background: #e09292;
-background: linear-gradient(90deg,rgba(224, 146, 146, 1) 0%, rgba(255, 195, 156, 1) 35%, rgba(176, 56, 56, 1) 100%);}
+        .correctAnswer {background: var(--cQBackground)}
+        .correctedAnswer {background-color: lightgreen; background-color: var(--coQBackground);}
+        .wrongAnswer {background: #e09292; background: var(--wQBackground)}
         .pendingAnswer {background: #9e9e9e;
-background: linear-gradient(23deg, rgba(158, 158, 158, 1) 0%, rgba(224, 224, 224, 1) 50%, rgba(89, 89, 89, 1) 100%);}
-        .examTable > tbody > tr.missedInput {background: #e3aa30;
-background: linear-gradient(90deg,rgba(227, 170, 48, 1) 0%, rgba(255, 244, 25, 1) 50%, rgba(229, 237, 83, 1) 100%);}
+background: var(--pQBackground);}
+        .examTable > tbody > tr.missedInput {background: var(--mBackground)}
         div.sticky { pointer-events: none; position: sticky; top: -1px; padding-top: 1px;}
         div.mainSticky {   pointer-events: auto; padding:10px; border-radius: 0px; background-color: rgba(218, 253, 255, 0.35);}
         div.popupSticky { pointer-events: auto; padding:10px; border-radius: 25px; background: #5fbdc7;
@@ -61,16 +78,18 @@ background: linear-gradient(23deg, rgba(48, 182, 227, 1) 0%, rgba(25, 255, 220, 
         .ansExp td:nth-child(1) { width: 10%}
         .ansExp td:nth-child(2) { width: 80%}
         .questionBlock {padding: 10px}
-        .circle {border-radius:50%; padding:2px; background-color:slategray; font-size:large; width:30px; height:30px; display:inline-flex; text-align:center; align-items:center; justify-content: center;}
-        .backgroundBody{ background: #70cde0; background: linear-gradient(90deg,rgba(112, 205, 224, 1) 0%, rgba(71, 144, 245, 1) 35%, rgba(0, 95, 158, 1) 100%);}    
-        .timeButton{height: 100%; width: 5em; font-family: monospace; font-size: 150%; font-weight: bolder;}
+        .circle {border-radius:50%; padding:2px;; font-size:large; width:30px; height:30px; display:inline-flex; text-align:center; align-items:center; justify-content: center;}
+        .backgroundBody{background-color: var(--pBackground);}    
+        .timeButton{height: 100%; width: 7em; font-family: monospace; font-size: 150%; font-weight: bolder;}
         .timeButton.onPace {background-color: greenyellow;}
         .timeButton.offPace {background-color: red;}
         .timeButton.paused {background-color: grey;}    
         .imageButton {height:2em;}
         .imageButton:hover {filter: brightness(85%);}
-        .flagged {background-color: #e09292;}
+        .qNum.flagged {background-color: #e09292;}
         .qNum:hover {filter: brightness(115%);}
+        .qnum {background-color: var(--qNumBackground)}
+        .qNumTD {background: var(--qNumTD)}
         #qProgress {width: 100%; background-color: #ddd;}
         #qBar {width: 0%; height: 5px; background-color: #005488;}
         #timeProgress {width: 100%; background-color: #ddd;}
@@ -92,6 +111,10 @@ background: linear-gradient(23deg, rgba(48, 182, 227, 1) 0%, rgba(25, 255, 220, 
     window.paused = true;
     window.pausedTime = 0;
     window.totalTime = 4200
+    window.timeEnded = false
+    function swapPalette(){
+
+    }
 
     function updateStyleWidth(selector, newWidth) {
         for (const styleSheet of document.styleSheets) {
@@ -615,6 +638,7 @@ console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
                     gradeTemp[i].classList.add("wrongAnswer")
                     document.getElementById(`q${j}`).classList.add('incorrectQuestion')
                     IAchartUpdate(j, uIAwrong)   
+                    document.getElementById(`q${j}${window.questions[j].answerOpt}`).classList.add('correctedAnswer')
                 }
                 document.getElementById(`qShow${j}`).classList.remove("hidden")
                 console.log("pending:" + i)
@@ -622,6 +646,17 @@ console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
             }
             updateAccuracy()
             document.getElementById("gradeAns").classList.add('hidden')
+        }
+        function timeEnd(){
+            window.timeEnded = true
+            console.log(unansQList = Array.from(document.getElementsByClassName("unansweredQuestion")))
+            for(timeEndI = 0 ; timeEndI<unansQList.length; timeEndI++){
+                //console.log("unansIndex:" + unansIndex)
+                console.log("unansList i of " + unansQList.length + ":" + unansQList[timeEndI].getAttribute('name'))
+                chooseAnswer(unansQList[timeEndI].getAttribute('name'), "A", document.getElementById(`q${unansQList[timeEndI].getAttribute('name')}A`))
+            }
+            gradePage()
+            pauseTime()
         }
         function IAchartUpdate(questionNumber, affectedArray){
             IAtemp = uIAnames.indexOf(questions[questionNumber].answerSources[0].slice(0, 2))
@@ -631,11 +666,12 @@ console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
                     IAChart.update()
         }
         function chooseAnswer(questionNumber, answerID, object){
+            console.log("questionNumber: " + questionNumber + " answerID: " + answerID + " object: " + object)
             var checkTrack = window.setInterval(updateAccuracy, 1000);
             window.questions[questionNumber].userChoice=answerID
             isCorrect = (window.questions[questionNumber].answerOpt == window.questions[questionNumber].userChoice)
             document.getElementById(`q${questionNumber}`).classList.remove('missedInput')
-            
+            document.getElementById(`ansButtons${questionNumber}`).classList.remove("unansweredQuestion")
             for(i=0;i<questionNumber;i++){
                 if(! window.questions[i].userChoice){
                     document.getElementById(`q${i}`).classList.add('missedInput')
@@ -646,7 +682,6 @@ console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
             }else{
                 document.getElementById('missingJump').classList.remove('hidden')
             }
-            console.log(object)
             if(window.setting.confirmation=='question'){
                 if(isCorrect){
                     object.classList.add("correctAnswer")
@@ -719,7 +754,6 @@ console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
                 document.getElementById('pauseTime').classList.remove('onPace')
                 document.getElementById('pauseTime').classList.add('offPace')
             }
-            document.getElementById('timeBar').style.width=((window.totalTime-window.curr)*100/window.totalTime+"%")
 
         }
         function drawQuestions(){
@@ -737,7 +771,7 @@ console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
                 for ( i=0; i<questions.length; i++ ) {
                     style=(window.setting.mode=='buttons' && i!=currQ)?"hidden":"";
                     html += `<tr id="q${i}" class="${style} questionBlock" style="height:${height}rem">`;
-                    html += `<td nowrap style="width: 8%;"><span id="n${i}"class="circle qNum" onclick="this.classList.toggle('flagged')">${questions[i].questionNum}</span>&nbsp;&nbsp;`;
+                    html += `<td nowrap style="width: 10%;" class="qNumTD"><span id="n${i}"class="circle qNum" onclick="this.classList.toggle('flagged')">${questions[i].questionNum}</span>&nbsp;&nbsp;`;
                     html += `<button id="qShow${i}" class="hidden" onclick="showExp(${i})">👁️</button></td>`
                     html += "<td>";
                         
@@ -747,7 +781,7 @@ console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
 //                    qhtml += `<tr><td><button id="q${i}B" name="q${i}" class="answerButton selectableAnswer" onclick="chooseAnswer(${i},'B',this)">${questions[i].choiceText.get('B')}</button></td></tr>`
 //                    qhtml += `<tr><td><button id="q${i}C" name="q${i}" class="answerButton selectableAnswer" onclick="chooseAnswer(${i},'C',this)">${questions[i].choiceText.get('C')}</button></td></tr>`
 //                    qhtml += `<tr><td><button id="q${i}D" name="q${i}" class="answerButton selectableAnswer" onclick="chooseAnswer(${i},'D',this)">${questions[i].choiceText.get('D')}</button></td></tr>`
-                    qhtml += `<tr id="ansButtons${i}"><td>
+                    qhtml += `<tr id="ansButtons${i}" class="unansweredQuestion" name="${i}"><td>
                             <div class="ansButton"><button id="q${i}A" name="q${i}" class="answerButton selectableAnswer q${i}opt" onclick="chooseAnswer(${i},'A',this)">${questions[i].choiceText.get('A')}</button></div>
                             <div class="ansButton"><button id="q${i}B" name="q${i}" class="answerButton selectableAnswer q${i}opt" onclick="chooseAnswer(${i},'B',this)">${questions[i].choiceText.get('B')}</button></div>
                             <div class="ansButton"><button id="q${i}C" name="q${i}" class="answerButton selectableAnswer q${i}opt" onclick="chooseAnswer(${i},'C',this)">${questions[i].choiceText.get('C')}</button></div>
@@ -961,10 +995,13 @@ console.log(`looking for start of an answer: ${rows[i].cells[0]}`);
             }
             while(!paused){
                 window.curr = window.totalTime+Math.floor((start+pausedTime-Date.now())/1000)
-                document.getElementById('pauseTime').innerHTML = `${Math.floor(window.curr/60)}:${window.curr%60}`;
+                document.getElementById('pauseTime').innerHTML = `${Math.floor(window.curr/60)}:${String(window.curr%60).padStart(2, '0')}`;
                 await wait(1000);
                 //console.log(`${Math.floor((Date.now() - start)/1000)}`)
+                document.getElementById('timeBar').style.width=((window.totalTime-window.curr)*100/window.totalTime+"%")
+                if(window.curr<0 && timeEnded==false){timeEnd(); document.getElementById('pauseTime').innerHTML = `SUBMITTED`}
             }
+
         }
 
         </script>
